@@ -120,16 +120,16 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#110406');
-    scene.fog = new THREE.FogExp2('#110406', 0.042);
+    scene.fog = new THREE.FogExp2('#110406', 0.04);
 
     const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 1.4, 10.6);
+    camera.position.set(0, 1.3, 10.6);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.2;
     document.body.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -138,12 +138,12 @@
     controls.minDistance = 5.5;
     controls.maxDistance = 16;
     controls.maxPolarAngle = Math.PI / 1.85;
-    controls.target.set(0, 0.0, 0);
+    controls.target.set(0, 0.05, 0);
 
     // === IŞIKLAR ===
     scene.add(new THREE.AmbientLight('#f2e4e4', 0.65));
 
-    const keyLight = new THREE.DirectionalLight('#fff2df', 2.6);
+    const keyLight = new THREE.DirectionalLight('#fff2df', 2.8);
     keyLight.position.set(5, 8, 6);
     scene.add(keyLight);
 
@@ -155,8 +155,8 @@
     topLight.position.set(0, 5.5, 2);
     scene.add(topLight);
 
-    const innerGlow = new THREE.PointLight('#ffd699', 4.2, 6);
-    innerGlow.position.set(0.3, 0.35, 0.8);
+    const innerGlow = new THREE.PointLight('#ffe0a8', 4.5, 6.5);
+    innerGlow.position.set(0, 0.5, 1.2);
     scene.add(innerGlow);
 
     // Zemin
@@ -206,7 +206,7 @@
     botRing.position.y = -2.46;
     globeGroup.add(botRing);
 
-    // === KAVİSLİ PLAKA (KAİDENİN ÖNÜNDE, İÇE GİRMEZ) ===
+    // === KAVİSLİ PLAKA ===
     const plaqueCanvas = document.createElement('canvas');
     plaqueCanvas.width = 1024;
     plaqueCanvas.height = 192;
@@ -241,90 +241,144 @@
 
     // === 2. KÜRE İÇİ KAR ZEMİNİ ===
     const groundY = -1.16;
-    const snowBaseGeo = new THREE.CylinderGeometry(1.66, 1.54, 0.38, 48);
     const snowMatMain = new THREE.MeshStandardMaterial({
-      color: '#ece8e0',
+      color: '#f0ece4',
       roughness: 0.9,
-      metalness: 0.04
+      metalness: 0.03
     });
-    const snowBase = new THREE.Mesh(snowBaseGeo, snowMatMain);
+    const snowBase = new THREE.Mesh(new THREE.CylinderGeometry(1.66, 1.54, 0.38, 48), snowMatMain);
     snowBase.position.y = groundY - 0.16;
     globeGroup.add(snowBase);
 
     function addSnowDrift(x, y, z, rx, ry, rz) {
-      const geo = new THREE.SphereGeometry(1, 24, 16);
+      const geo = new THREE.SphereGeometry(1, 28, 18);
       geo.scale(rx, ry, rz);
       const m = new THREE.Mesh(geo, snowMatMain);
       m.position.set(x, y, z);
       globeGroup.add(m);
     }
-    addSnowDrift(0, groundY - 0.02, 0, 1.65, 0.2, 1.65);
-    addSnowDrift(-0.75, groundY + 0.03, -0.35, 0.65, 0.18, 0.55);
-    addSnowDrift(0.7, groundY + 0.02, -0.45, 0.62, 0.16, 0.52);
+    addSnowDrift(0, groundY - 0.02, 0, 1.65, 0.18, 1.65);
+    addSnowDrift(-0.78, groundY + 0.04, -0.35, 0.72, 0.2, 0.6);
+    addSnowDrift(0.75, groundY + 0.03, -0.45, 0.68, 0.18, 0.56);
 
-    // === 3. KÜÇÜK ÇAM AĞAÇLARI ===
-    function addMiniPine(x, z, scale = 1) {
+    // === 3. DETAYLI & GERÇEKÇİ ÇAM AĞAÇLARI ===
+    function addRealisticPine(x, z, scale = 1, seed = 1) {
       const pine = new THREE.Group();
+
+      // Doğal gövde
       const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.035, 0.05, 0.24, 8),
-        new THREE.MeshStandardMaterial({ color: '#2a1812', roughness: 0.95 })
+        new THREE.CylinderGeometry(0.038, 0.068, 0.38, 10),
+        new THREE.MeshStandardMaterial({ color: '#2d1a12', roughness: 0.95 })
       );
-      trunk.position.y = 0.12;
+      trunk.position.y = 0.18;
       pine.add(trunk);
 
-      const leafMat = new THREE.MeshStandardMaterial({ color: '#102e20', roughness: 0.85 });
-      const capMat = new THREE.MeshStandardMaterial({ color: '#f0ece4', roughness: 0.92 });
+      const darkLeaf = new THREE.MeshStandardMaterial({ color: '#0d291c', roughness: 0.88 });
+      const midLeaf = new THREE.MeshStandardMaterial({ color: '#143827', roughness: 0.85 });
+      const snowCapMat = new THREE.MeshStandardMaterial({ color: '#f4f0e8', roughness: 0.92 });
 
-      for (let i = 0; i < 3; i++) {
-        const cone = new THREE.Mesh(
-          new THREE.ConeGeometry(0.28 - i * 0.06, 0.44 - i * 0.06, 8),
-          leafMat
-        );
-        cone.position.y = 0.28 + i * 0.24;
-        pine.add(cone);
+      // 6 katmanlı, hafif asimetrik, dal dal çam
+      const tiers = 6;
+      for (let i = 0; i < tiers; i++) {
+        const y = 0.26 + i * 0.21;
+        const radius = 0.42 - i * 0.058;
+        const height = 0.32 - i * 0.022;
+        const radialSegs = 9 + (i % 2);
 
-        const cap = new THREE.Mesh(
-          new THREE.ConeGeometry(0.24 - i * 0.055, 0.12, 8),
-          capMat
-        );
-        cap.position.y = 0.44 + i * 0.24;
-        pine.add(cap);
+        const coneGeo = new THREE.ConeGeometry(radius, height, radialSegs, 1);
+        const pos = coneGeo.attributes.position;
+        for (let v = 0; v < pos.count; v++) {
+          const py = pos.getY(v);
+          if (py < 0) {
+            const ang = Math.atan2(pos.getZ(v), pos.getX(v));
+            const droop = 1 + Math.sin(ang * 5 + i + seed) * 0.16;
+            pos.setX(v, pos.getX(v) * droop);
+            pos.setZ(v, pos.getZ(v) * droop);
+            pos.setY(v, py - Math.abs(Math.sin(ang * 3 + seed)) * 0.045);
+          }
+        }
+        coneGeo.computeVertexNormals();
+
+        const branch = new THREE.Mesh(coneGeo, i % 2 === 0 ? darkLeaf : midLeaf);
+        branch.position.y = y;
+        branch.rotation.y = i * 0.7 + seed;
+        pine.add(branch);
+
+        // Dal uçlarında ince doğal kar birikintisi
+        if (i > 0) {
+          const capGeo = new THREE.ConeGeometry(radius * 0.86, height * 0.38, radialSegs);
+          const cap = new THREE.Mesh(capGeo, snowCapMat);
+          cap.position.y = y + height * 0.24;
+          cap.rotation.y = i * 0.7 + seed;
+          pine.add(cap);
+        }
       }
 
-      pine.position.set(x, groundY, z);
+      pine.position.set(x, groundY + 0.01, z);
       pine.scale.setScalar(scale);
       globeGroup.add(pine);
     }
 
-    addMiniPine(-1.12, -0.42, 0.95);
-    addMiniPine(-0.78, -0.82, 0.78);
-    addMiniPine(1.12, -0.35, 0.88);
-    addMiniPine(0.78, -0.78, 0.72);
+    addRealisticPine(-1.12, -0.32, 1.05, 1.2);
+    addRealisticPine(-0.76, -0.82, 0.88, 2.5);
+    addRealisticPine(1.1, -0.38, 0.98, 3.8);
+    addRealisticPine(0.76, -0.8, 0.84, 5.1);
 
-    // === 4. MİNİ SOKAK LAMBASI ===
+    // === 4. VİNTAGE SOKAK LAMBASI (AĞAÇLARDAN KISA VE DETAYLI) ===
     const lampGroup = new THREE.Group();
-    const poleMat = new THREE.MeshStandardMaterial({ color: '#1a1a1c', metalness: 0.8, roughness: 0.35 });
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.95, 10), poleMat);
-    pole.position.y = 0.475;
+    const ironMat = new THREE.MeshStandardMaterial({
+      color: '#1b1b1e',
+      metalness: 0.78,
+      roughness: 0.34
+    });
+
+    // Dökme demir kaide
+    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.085, 0.14, 12), ironMat);
+    lampBase.position.y = 0.07;
+    lampGroup.add(lampBase);
+
+    const lampCollar = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.014, 8, 16), ironMat);
+    lampCollar.rotation.x = Math.PI / 2;
+    lampCollar.position.y = 0.15;
+    lampGroup.add(lampCollar);
+
+    // İnce direk (toplam boy ağaçlardan kısa)
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.028, 0.56, 12), ironMat);
+    pole.position.y = 0.42;
     lampGroup.add(pole);
 
-    const lampHead = new THREE.Mesh(
-      new THREE.SphereGeometry(0.075, 14, 14),
-      new THREE.MeshBasicMaterial({ color: '#ffe3a8' })
-    );
-    lampHead.position.y = 0.97;
-    lampGroup.add(lampHead);
+    // Fener alt tablası
+    const lanternBase = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.028, 0.045, 6), ironMat);
+    lanternBase.position.y = 0.71;
+    lampGroup.add(lanternBase);
 
-    const lampLight = new THREE.PointLight('#ffd27d', 2.2, 2.8);
-    lampLight.position.set(0, 0.97, 0);
+    // Altıgen sıcak cam fener
+    const glassLantern = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.072, 0.054, 0.13, 6),
+      new THREE.MeshBasicMaterial({ color: '#ffe5ad', transparent: true, opacity: 0.92 })
+    );
+    glassLantern.position.y = 0.795;
+    lampGroup.add(glassLantern);
+
+    // Fener şapkası + tepesi
+    const lanternRoof = new THREE.Mesh(new THREE.ConeGeometry(0.105, 0.09, 6), ironMat);
+    lanternRoof.position.y = 0.9;
+    lampGroup.add(lanternRoof);
+
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 10), ironMat);
+    finial.position.y = 0.95;
+    lampGroup.add(finial);
+
+    const lampLight = new THREE.PointLight('#ffd27d', 2.4, 2.8);
+    lampLight.position.set(0, 0.8, 0);
     lampGroup.add(lampLight);
 
-    lampGroup.position.set(1.05, groundY + 0.02, 0.52);
+    lampGroup.position.set(0.86, groundY + 0.01, 0.46);
     globeGroup.add(lampGroup);
 
-    // === 5. ÖZEL LOGO (IMG_1493.png — BEYAZ ARKA PLAN OTOMATİK ŞEFFAFLAŞTIRILIR) ===
+    // === 5. KALINLIKLI (3D HİSSEDİLEN) & BÜYÜTÜLMÜŞ ÖZEL LOGO ===
     const logoGroup = new THREE.Group();
-    logoGroup.position.set(0, 0.28, 0);
+    logoGroup.position.set(0, 0.34, 0);
     globeGroup.add(logoGroup);
 
     const img = new Image();
@@ -354,27 +408,51 @@
       tex.anisotropy = 8;
 
       const aspect = img.width / img.height;
-      const h = 3.0;
+      const h = 4.2; // Büyütülmüş boyut
       const w = h * aspect;
 
       const planeGeo = new THREE.PlaneGeometry(w, h);
-      const planeMat = new THREE.MeshBasicMaterial({
-        map: tex,
-        transparent: true,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      });
+      const layers = 14;
+      const totalDepth = 0.14;
 
-      const logoMesh = new THREE.Mesh(planeGeo, planeMat);
-      logoGroup.add(logoMesh);
+      for (let i = 0; i < layers; i++) {
+        const isEdge = i === 0 || i === layers - 1;
+        const mat = new THREE.MeshBasicMaterial({
+          map: tex,
+          color: isEdge ? '#ffffff' : '#8a8c94',
+          transparent: true,
+          alphaTest: 0.18,
+          side: THREE.DoubleSide
+        });
+        const slice = new THREE.Mesh(planeGeo, mat);
+        slice.position.z = (i / (layers - 1) - 0.5) * totalDepth;
+        logoGroup.add(slice);
+      }
     };
     img.src = 'IMG_1493.png';
 
-    // === 6. SIVI İÇİ (AĞIR & SÜZÜLEN) KAR FİZİĞİ ===
+    // === 6. YUVARLAK, DOLGUN & TABANA DEĞEN SIVI İÇİ KAR ===
+    function createSnowflakeTexture() {
+      const s = 64;
+      const c = document.createElement('canvas');
+      c.width = s;
+      c.height = s;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.55, 'rgba(245,242,238,0.92)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, s, s);
+      return new THREE.CanvasTexture(c);
+    }
+
     const globeRadius = 2.08;
     const innerSnowLimit = 1.92;
-    const floorLocalY = -1.26;
-    const snowCount = 380;
+    const sphereCenterY = 0.25;
+    // Zemin (groundY = -1.16) ile aynı seviyede lokal taban
+    const floorLocalY = groundY - sphereCenterY + 0.14;
+    const snowCount = 320;
     const snowPositions = new Float32Array(snowCount * 3);
     const snowVelocities = [];
     const snowSettled = [];
@@ -384,26 +462,27 @@
       const r = Math.sqrt(Math.random()) * 1.48;
       const theta = Math.random() * Math.PI * 2;
       snowPositions[i * 3] = Math.cos(theta) * r;
-      snowPositions[i * 3 + 1] = floorLocalY + Math.random() * 0.08;
+      snowPositions[i * 3 + 1] = floorLocalY + Math.random() * 0.03;
       snowPositions[i * 3 + 2] = Math.sin(theta) * r;
 
       snowVelocities.push({ vx: 0, vy: 0, vz: 0 });
       snowSettled.push(true);
-      snowSinkSpeed.push(0.0022 + Math.random() * 0.0038);
+      snowSinkSpeed.push(0.002 + Math.random() * 0.0036);
     }
 
     const snowGeo = new THREE.BufferGeometry();
     snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
 
     const snowMat = new THREE.PointsMaterial({
+      map: createSnowflakeTexture(),
       color: '#ffffff',
-      size: 0.055,
+      size: 0.115, // Daha dolgun ve belirgin
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.95,
       depthWrite: false
     });
     const innerSnow = new THREE.Points(snowGeo, snowMat);
-    innerSnow.position.y = 0.25;
+    innerSnow.position.y = sphereCenterY;
     globeGroup.add(innerSnow);
 
     // === 7. CAM KÜRE ===
@@ -423,7 +502,7 @@
       depthWrite: false
     });
     const glassSphere = new THREE.Mesh(glassGeo, glassMat);
-    glassSphere.position.y = 0.25;
+    glassSphere.position.y = sphereCenterY;
     globeGroup.add(glassSphere);
 
     // === SALLAMA (SHAKE) ===
@@ -434,7 +513,7 @@
       for (let i = 0; i < snowCount; i++) {
         snowSettled[i] = false;
         snowVelocities[i].vx = (Math.random() - 0.5) * 0.055;
-        snowVelocities[i].vy = Math.random() * 0.065 + 0.025;
+        snowVelocities[i].vy = Math.random() * 0.068 + 0.028;
         snowVelocities[i].vz = (Math.random() - 0.5) * 0.055;
       }
     }
@@ -459,7 +538,7 @@
         shakeEnergy = 0;
       }
 
-      logoGroup.rotation.y = Math.sin(t * 0.5) * 0.14;
+      logoGroup.rotation.y = Math.sin(t * 0.45) * 0.14;
 
       const posArr = snowGeo.attributes.position.array;
       let needsUpdate = false;
@@ -493,8 +572,8 @@
           v.vz *= -0.25;
         }
 
-        if (y <= floorLocalY + 0.04) {
-          y = floorLocalY + Math.random() * 0.05;
+        if (y <= floorLocalY) {
+          y = floorLocalY + Math.random() * 0.025;
           v.vx = 0;
           v.vy = 0;
           v.vz = 0;
