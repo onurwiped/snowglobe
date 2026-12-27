@@ -141,7 +141,7 @@
     controls.target.set(0, 0.0, 0);
 
     // === IŞIKLAR ===
-    scene.add(new THREE.AmbientLight('#f2e4e4', 0.5));
+    scene.add(new THREE.AmbientLight('#f2e4e4', 0.65));
 
     const keyLight = new THREE.DirectionalLight('#fff2df', 2.6);
     keyLight.position.set(5, 8, 6);
@@ -151,16 +151,15 @@
     rimLight.position.set(-6, 4, -5);
     scene.add(rimLight);
 
-    const topLight = new THREE.PointLight('#ffffff', 1.8, 12);
+    const topLight = new THREE.PointLight('#ffffff', 2.2, 12);
     topLight.position.set(0, 5.5, 2);
     scene.add(topLight);
 
-    // Küre içi sıcak vurgu ışığı
     const innerGlow = new THREE.PointLight('#ffd699', 4.2, 6);
-    innerGlow.position.set(0.3, 0.35, 0.4);
+    innerGlow.position.set(0.3, 0.35, 0.8);
     scene.add(innerGlow);
 
-    // Zemin (hafif yansıma gölgesi için)
+    // Zemin
     const table = new THREE.Mesh(
       new THREE.CircleGeometry(14, 64),
       new THREE.MeshStandardMaterial({ color: '#0c0304', roughness: 0.78, metalness: 0.2 })
@@ -192,7 +191,6 @@
     });
     globeGroup.add(new THREE.Mesh(baseGeo, baseMat));
 
-    // Kaide üst ve alt krom şeritler
     const ringMat = new THREE.MeshStandardMaterial({
       color: '#c4c4ca',
       metalness: 0.92,
@@ -208,7 +206,7 @@
     botRing.position.y = -2.46;
     globeGroup.add(botRing);
 
-    // === KAVİSLİ (İÇE GİRMEYEN) PLAKA ===
+    // === KAVİSLİ PLAKA ===
     const plaqueCanvas = document.createElement('canvas');
     plaqueCanvas.width = 1024;
     plaqueCanvas.height = 192;
@@ -227,7 +225,6 @@
     const plaqueTex = new THREE.CanvasTexture(plaqueCanvas);
     plaqueTex.anisotropy = 8;
 
-    // Kaidenin eğimine uyan kavisli silindir dilimi (asla içine girmez)
     const arcLen = Math.PI * 0.28;
     const plaqueGeo = new THREE.CylinderGeometry(
       1.98, 2.16, 0.38, 40, 1, true, -arcLen / 2, arcLen
@@ -254,7 +251,6 @@
     snowBase.position.y = groundY - 0.16;
     globeGroup.add(snowBase);
 
-    // Kar tepeleri (daha doğal görünüm)
     function addSnowDrift(x, y, z, rx, ry, rz) {
       const geo = new THREE.SphereGeometry(1, 24, 16);
       geo.scale(rx, ry, rz);
@@ -300,10 +296,10 @@
       globeGroup.add(pine);
     }
 
-    addMiniPine(-1.05, -0.35, 1.05);
-    addMiniPine(-0.72, -0.78, 0.82);
-    addMiniPine(1.08, -0.28, 0.95);
-    addMiniPine(0.75, -0.75, 0.78);
+    addMiniPine(-1.12, -0.42, 0.95);
+    addMiniPine(-0.78, -0.82, 0.78);
+    addMiniPine(1.12, -0.35, 0.88);
+    addMiniPine(0.78, -0.78, 0.72);
 
     // === 4. MİNİ SOKAK LAMBASI ===
     const lampGroup = new THREE.Group();
@@ -323,83 +319,60 @@
     lampLight.position.set(0, 0.97, 0);
     lampGroup.add(lampLight);
 
-    lampGroup.position.set(0.92, groundY + 0.02, 0.48);
+    lampGroup.position.set(1.05, groundY + 0.02, 0.52);
     globeGroup.add(lampGroup);
 
-    // === 5. 3D THE NEIGHBOURHOOD TERS EV LOGOSU ===
+    // === 5. ÖZEL LOGO (logo.png — BEYAZ ARKA PLAN OTOMATİK ŞEFFAFLAŞTIRILIR) ===
     const logoGroup = new THREE.Group();
-    const logoMat = new THREE.MeshStandardMaterial({
-      color: '#f4efe6',
-      metalness: 0.45,
-      roughness: 0.22,
-      emissive: '#f4efe6',
-      emissiveIntensity: 0.24
-    });
-
-    function createBar(x1, y1, x2, y2, depth = 0.2) {
-      const w = x2 - x1;
-      const h = y2 - y1;
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, depth), logoMat);
-      mesh.position.set((x1 + x2) / 2, (y1 + y2) / 2, 0);
-      return mesh;
-    }
-
-    const extSettings = { depth: 0.2, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2 };
-
-    // Üst çerçeve
-    logoGroup.add(createBar(-0.52, 0.66, 0.52, 0.72));
-    logoGroup.add(createBar(-0.52, 0.04, -0.46, 0.72));
-    logoGroup.add(createBar(0.46, 0.04, 0.52, 0.72));
-
-    // Sol kapı
-    logoGroup.add(createBar(-0.36, 0.18, -0.30, 0.72));
-    logoGroup.add(createBar(-0.10, 0.18, -0.04, 0.72));
-    logoGroup.add(createBar(-0.36, 0.18, -0.04, 0.24));
-
-    // Sağ pencere
-    logoGroup.add(createBar(0.08, 0.46, 0.40, 0.52));
-    logoGroup.add(createBar(0.08, 0.20, 0.40, 0.26));
-    logoGroup.add(createBar(0.08, 0.20, 0.14, 0.52));
-    logoGroup.add(createBar(0.34, 0.20, 0.40, 0.52));
-    logoGroup.add(createBar(0.22, 0.20, 0.26, 0.52));
-    logoGroup.add(createBar(0.08, 0.34, 0.40, 0.38));
-
-    // Pencereden süzülen sıcak sarı ışık paneli
-    const warmWindow = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.26, 0.26),
-      new THREE.MeshBasicMaterial({ color: '#ffd98e', transparent: true, opacity: 0.35, side: THREE.DoubleSide })
-    );
-    warmWindow.position.set(0.24, 0.36, -0.02);
-    logoGroup.add(warmWindow);
-
-    // Ters üçgen çatı
-    const roofShape = new THREE.Shape();
-    roofShape.moveTo(-0.76, 0.05);
-    roofShape.lineTo(0.76, 0.05);
-    roofShape.lineTo(0.0, -0.69);
-    roofShape.closePath();
-
-    const roofHole = new THREE.Path();
-    roofHole.moveTo(-0.62, -0.01);
-    roofHole.lineTo(0.62, -0.01);
-    roofHole.lineTo(0.0, -0.61);
-    roofHole.closePath();
-    roofShape.holes.push(roofHole);
-
-    const roofGeo = new THREE.ExtrudeGeometry(roofShape, extSettings);
-    roofGeo.translate(0, 0, -0.1);
-    logoGroup.add(new THREE.Mesh(roofGeo, logoMat));
-
-    // Baca
-    logoGroup.add(createBar(0.41, -0.60, 0.47, -0.25));
-    logoGroup.add(createBar(0.24, -0.60, 0.30, -0.42));
-    logoGroup.add(createBar(0.24, -0.60, 0.47, -0.54));
-
-    logoGroup.scale.setScalar(1.24);
-    logoGroup.position.set(0, 0.16, 0);
+    logoGroup.position.set(0, 0.28, 0);
     globeGroup.add(logoGroup);
 
-    // === 6. GERÇEKÇİ KAR TANELERİ (BAŞTA YERDE DURUR, SALLAYINCA HAREKET EDER) ===
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+
+      // Beyaz arka planı şeffaflaştır + koyu gölgeleri hafifçe parlaklaştır
+      const imgData = ctx.getImageData(0, 0, c.width, c.height);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const brightness = (r + g + b) / 3;
+        if (brightness > 235) {
+          d[i + 3] = 0; // Tam beyazı sil
+        } else if (brightness > 205) {
+          // Yumuşak kenar geçişi
+          d[i + 3] = Math.floor(((235 - brightness) / 30) * 255);
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+
+      const aspect = img.width / img.height;
+      const h = 3.0;
+      const w = h * aspect;
+
+      const planeGeo = new THREE.PlaneGeometry(w, h);
+      const planeMat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+
+      const logoMesh = new THREE.Mesh(planeGeo, planeMat);
+      logoGroup.add(logoMesh);
+    };
+    img.src = 'logo.png';
+
+    // === 6. SIVI İÇİ (AĞIR & SÜZÜLEN) KAR FİZİĞİ ===
     const globeRadius = 2.08;
     const innerSnowLimit = 1.92;
     const floorLocalY = -1.26;
@@ -407,9 +380,10 @@
     const snowPositions = new Float32Array(snowCount * 3);
     const snowVelocities = [];
     const snowSettled = [];
+    const snowSinkSpeed = [];
 
     for (let i = 0; i < snowCount; i++) {
-      // Başlangıçta tüm karlar zeminde birikmiş halde durur
+      // Başlangıçta tüm karlar zeminde hareketsiz durur
       const r = Math.sqrt(Math.random()) * 1.48;
       const theta = Math.random() * Math.PI * 2;
       snowPositions[i * 3] = Math.cos(theta) * r;
@@ -418,6 +392,8 @@
 
       snowVelocities.push({ vx: 0, vy: 0, vz: 0 });
       snowSettled.push(true);
+      // Her tanenin sıvı içindeki yavaş çökme hızı (farklı boyut hissi için)
+      snowSinkSpeed.push(0.0022 + Math.random() * 0.0038);
     }
 
     const snowGeo = new THREE.BufferGeometry();
@@ -461,9 +437,9 @@
       shakeEnergy = 1.0;
       for (let i = 0; i < snowCount; i++) {
         snowSettled[i] = false;
-        snowVelocities[i].vx = (Math.random() - 0.5) * 0.095;
-        snowVelocities[i].vy = Math.random() * 0.11 + 0.035;
-        snowVelocities[i].vz = (Math.random() - 0.5) * 0.095;
+        snowVelocities[i].vx = (Math.random() - 0.5) * 0.055;
+        snowVelocities[i].vy = Math.random() * 0.065 + 0.025;
+        snowVelocities[i].vz = (Math.random() - 0.5) * 0.055;
       }
     }
 
@@ -487,10 +463,10 @@
         shakeEnergy = 0;
       }
 
-      // Ters ev logosunun hafif süzülmesi
-      logoGroup.rotation.y = Math.sin(t * 0.55) * 0.16;
+      // Logonun çok hafif süzülmesi
+      logoGroup.rotation.y = Math.sin(t * 0.5) * 0.14;
 
-      // Kar fiziği: Sadece havada olanlar süzülür, yere değince tamamen durur
+      // Sıvı içi kar fiziği (yüksek su direnci + yavaş son hız + salınım)
       const posArr = snowGeo.attributes.position.array;
       let needsUpdate = false;
 
@@ -499,27 +475,36 @@
         needsUpdate = true;
 
         const v = snowVelocities[i];
-        v.vx *= 0.985;
-        v.vz *= 0.985;
-        v.vy -= 0.0014; // Hafif yerçekimi
 
-        let x = posArr[i * 3] + v.vx + Math.sin(t * 1.4 + i) * 0.0018;
+        // Sıvı direnci: hızlı hareketi hemen frenler
+        v.vx *= 0.94;
+        v.vz *= 0.94;
+
+        // Yerçekimi değil, sıvı içi yavaş son hıza doğru yumuşak geçiş
+        const targetVy = -snowSinkSpeed[i];
+        v.vy += (targetVy - v.vy) * 0.035;
+
+        // Suda süzülürken sağa-sola zarif yalpalama
+        const swayX = Math.sin(t * 0.9 + i * 1.7) * 0.0028;
+        const swayZ = Math.cos(t * 0.8 + i * 1.3) * 0.0028;
+
+        let x = posArr[i * 3] + v.vx + swayX;
         let y = posArr[i * 3 + 1] + v.vy;
-        let z = posArr[i * 3 + 2] + v.vz + Math.cos(t * 1.2 + i) * 0.0018;
+        let z = posArr[i * 3 + 2] + v.vz + swayZ;
 
-        // Küre sınırına çarpma
+        // Küre sınırına yumuşak çarpma
         const dist = Math.hypot(x, y, z);
         if (dist > innerSnowLimit) {
           const factor = innerSnowLimit / dist;
           x *= factor;
           y *= factor;
           z *= factor;
-          v.vx *= -0.35;
-          v.vy *= -0.3;
-          v.vz *= -0.35;
+          v.vx *= -0.25;
+          v.vy *= -0.2;
+          v.vz *= -0.25;
         }
 
-        // Yere değdiğinde dur
+        // Yere değince dur
         if (y <= floorLocalY + 0.04) {
           y = floorLocalY + Math.random() * 0.05;
           v.vx = 0;
